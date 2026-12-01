@@ -20,7 +20,7 @@ A powerful Flask-based web application that discovers, crawls, and ranks potenti
 Run this single command to install and launch the application:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/param-punjab/web-crawler/main/install.sh | sh
+curl -sSL https://raw.githubusercontent.com/parammatharoo/webcrawler/main/install.sh | sh
 ```
 
 The application will be available at: `http://127.0.0.1:5000`
@@ -37,7 +37,7 @@ The application will be available at: `http://127.0.0.1:5000`
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/param-punjab/web-crawler
+   git clone https://github.com/parammatharoo/webcrawler
    cd web-crawler
    ```
 
