@@ -1,211 +1,487 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Phishing Domain Detector</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f8f9fa;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        .container {
-            max-width: 800px;
-        }
-        .card {
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            border: none;
-        }
-        .btn-primary {
-            background-color: #4361ee;
-            border-color: #4361ee;
-        }
-        .btn-primary:hover {
-            background-color: #3a56d4;
-            border-color: #3a56d4;
-        }
-        .form-control:focus {
-            border-color: #4361ee;
-            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
-        }
-        .ai-badge {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            font-size: 0.75rem;
-            padding: 0.25rem 0.75rem;
-            border-radius: 50px;
-            font-weight: 600;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Crawler</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192235;
+      --border: #25314a;
+      --text: #e6edf7;
+      --muted: #8fa3c4;
+      --accent: #3b82f6;
+      --accent-2: #06b6d4;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #10b981;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #13203b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff;
+    }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .brand p { margin: 0; font-size: 13px; color: var(--muted); }
+    .pill {
+      font-size: 12px; padding: 5px 11px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill.ok { color: #34d399; border-color: rgba(16,185,129,.35); }
+    .card {
+      background: rgba(18, 24, 38, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    .tab-btn.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+    .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    input[type="text"], input[type="number"] {
+      padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0d1320; color: var(--text);
+      font-size: 15px; outline: none;
+    }
+    input[type="text"] { flex: 1; min-width: 240px; }
+    input[type="text"]:focus, input[type="number"]:focus { border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #fff; border: none; padding: 12px 22px; border-radius: 10px;
+      font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;
+    }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .controls {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
+      align-items: center;
+    }
+    .control-box label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); cursor: pointer; }
+    .depth-wrap { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+    .depth-wrap input[type="number"] {
+      width: 96px; padding: 6px 10px; font-size: 13px; font-family: var(--mono);
+    }
+    .depth-hint { font-size: 11px; color: var(--muted); }
+    .progress-wrap { display: none; }
+    .progress-bar-bg {
+      height: 10px; border-radius: 999px; background: #0d1320;
+      border: 1px solid var(--border); overflow: hidden; margin: 10px 0;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+    .progress-msg { font-size: 13px; color: var(--muted); font-family: var(--mono); }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .brief-box {
+      background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(6,182,212,0.08));
+      border: 1px solid rgba(59,130,246,0.35);
+      border-radius: 12px; padding: 16px 18px; margin-bottom: 20px;
+    }
+    .brief-box h3 { margin: 0 0 6px; font-size: 14px; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.04em; }
+    .brief-box p { margin: 0; font-size: 14px; color: var(--text); }
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+    tr.item-row:hover { background: rgba(255,255,255,0.02); cursor: pointer; }
+    .rank-badge {
+      display: inline-block; min-width: 34px; text-align: center;
+      padding: 3px 7px; border-radius: 6px; font-family: var(--mono); font-weight: 700;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .score-num { font-family: var(--mono); font-weight: 700; font-size: 15px; }
+    .score-bar { width: 92px; height: 6px; background: #0d1320; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .score-bar > span { display: block; height: 100%; }
+    .cls-badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .src-tag {
+      display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px;
+      background: rgba(6,182,212,0.12); color: #67e8f9; margin-right: 4px; margin-top: 3px;
+    }
+    .axes-mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; min-width: 170px; }
+    .axis-pill { font-size: 10px; font-family: var(--mono); color: var(--muted); text-align: center; background: #0d1320; padding: 3px 2px; border-radius: 4px; border: 1px solid var(--border); }
+    .detail-row { display: none; background: #0d1320; }
+    .detail-row.open { display: table-row; }
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding: 10px 6px; font-size: 12px; }
+    .detail-grid strong { color: #93c5fd; display: block; margin-bottom: 3px; }
+    .url-link { color: #60a5fa; text-decoration: none; word-break: break-all; font-family: var(--mono); font-size: 12px; }
+    .url-link:hover { text-decoration: underline; }
+    .hidden { display: none; }
+  </style>
 </head>
 <body>
-    <div class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card p-4">
-                    <div class="text-center mb-4">
-                        <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
-                        <h1 class="h3 font-weight-bold">Phishing Domain Detector</h1>
-                        <p class="text-muted">Identify phishing websites mimicking legitimate domains</p>
-                        <span class="ai-badge"><i class="fas fa-robot me-1"></i> AI-Powered by Groq</span>
-                    </div>
-                    
-                    <form id="analysisForm">
-                        <div class="mb-3">
-                            <label for="domainInput" class="form-label">Enter a domain to analyze:</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="fas fa-globe"></i></span>
-                                <input type="text" class="form-control" id="domainInput" name="domain" placeholder="example.com" required>
-                            </div>
-                            <div class="form-text">We'll search for phishing sites mimicking this domain</div>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100 py-2">
-                            <i class="fas fa-search me-2"></i> Analyze Domain
-                        </button>
-                    </form>
-                    
-                    <div id="loading" class="mt-4" style="display: none;">
-                        <div class="progress mb-3" style="height: 10px;">
-                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
-                        </div>
-                        <p class="text-center mb-0" id="status">Initializing analysis...</p>
-                    </div>
-                </div>
-                
-                <div class="mt-4 text-center">
-                    <p class="text-muted">Or <a href="#" id="quickCheckLink">quick check a specific domain</a></p>
-                </div>
-            </div>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">WC</div>
+        <div>
+          <h1>Web Crawler</h1>
+          <p>Search Engine Crawling · Domain Intelligence · Automated AI Analysis</p>
         </div>
+      </div>
+      <div>
+        <span class="pill {{ 'ok' if ai_configured else '' }}">
+          {{ 'Groq AI Judge: Active' if ai_configured else 'Groq AI Judge: Set GROQ_API_KEY (Statistical Mode)' }}
+        </span>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('full', this)">Full Multi-Source Scan</button>
+        <button class="tab-btn" onclick="switchTab('single', this)">Single URL / Domain Judge</button>
+      </div>
+
+      <form id="scanForm">
+        <div class="form-row">
+          <input type="text" id="domainInput" placeholder="Enter any search query, brand, or domain (e.g. sbi bank, paypal.com)" required />
+          <button type="submit" class="btn-primary" id="scanBtn">Launch Deep Scan</button>
+        </div>
+        <div class="controls">
+          <div class="control-box">
+            <div class="depth-wrap">
+              <span>Crawl Depth (Pages):</span>
+              <input type="number" id="ddgPages" min="0" value="5" step="1" title="Enter any depth (default 5, 0 = unlimited)" />
+              <span class="depth-hint">(0 = unlimited)</span>
+            </div>
+          </div>
+          <div class="control-box"><label><input type="checkbox" id="useDdg" checked /> DuckDuckGo HTML Crawler</label></div>
+          <div class="control-box"><label><input type="checkbox" id="useVars" checked /> DNS Lookalike Variations</label></div>
+          <div class="control-box"><label><input type="checkbox" id="useCrtsh" checked /> Certificate Transparency (crt.sh)</label></div>
+        </div>
+      </form>
+
+      <form id="singleForm" class="hidden">
+        <div class="form-row">
+          <input type="text" id="singleCandidate" placeholder="Suspicious URL or domain (e.g. https://login-paypal-verify.com)" required />
+          <input type="text" id="singleTarget" placeholder="Protected brand or domain (e.g. paypal.com, sbi bank)" required />
+          <button type="submit" class="btn-primary" id="singleBtn">Judge Single Item</button>
+        </div>
+      </form>
     </div>
 
-    <!-- Quick Check Modal -->
-    <div class="modal fade" id="quickCheckModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Quick Domain Check</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="quickCheckForm">
-                        <div class="mb-3">
-                            <label for="targetDomain" class="form-label">Legitimate Domain:</label>
-                            <input type="text" class="form-control" id="targetDomain" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="checkDomain" class="form-label">Domain to Check:</label>
-                            <input type="text" class="form-control" id="checkDomain" required>
-                        </div>
-                    </form>
-                    <div id="quickCheckResult" class="mt-3" style="display: none;"></div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary" id="runQuickCheck">Check Domain</button>
-                </div>
-            </div>
-        </div>
+    <div class="card progress-wrap" id="progressCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Live Pipeline Execution</strong>
+        <span id="progressPct" style="font-family:var(--mono);font-size:13px;">0%</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <div class="progress-msg" id="progressMsg">Initializing...</div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const analysisForm = document.getElementById('analysisForm');
-            const loading = document.getElementById('loading');
-            const status = document.getElementById('status');
-            const progressBar = document.querySelector('.progress-bar');
-            const quickCheckLink = document.getElementById('quickCheckLink');
-            const quickCheckModal = new bootstrap.Modal(document.getElementById('quickCheckModal'));
-            const runQuickCheck = document.getElementById('runQuickCheck');
-            const quickCheckResult = document.getElementById('quickCheckResult');
-            
-            // Analysis form submission
-            analysisForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                const domain = document.getElementById('domainInput').value;
-                
-                loading.style.display = 'block';
-                status.textContent = 'Starting analysis...';
-                progressBar.style.width = '10%';
-                
-                fetch('/analyze', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                    },
-                    body: `domain=${encodeURIComponent(domain)}`
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        window.location.href = data.redirect_url;
-                    } else {
-                        alert('Error: ' + data.error);
-                        loading.style.display = 'none';
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('An error occurred');
-                    loading.style.display = 'none';
-                });
-            });
-            
-            // Quick check functionality
-            quickCheckLink.addEventListener('click', function(e) {
-                e.preventDefault();
-                quickCheckModal.show();
-            });
-            
-            runQuickCheck.addEventListener('click', function() {
-                const targetDomain = document.getElementById('targetDomain').value;
-                const checkDomain = document.getElementById('checkDomain').value;
-                
-                if (!targetDomain || !checkDomain) {
-                    alert('Please enter both domains');
-                    return;
-                }
-                
-                quickCheckResult.style.display = 'block';
-                quickCheckResult.innerHTML = '<div class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Checking domain...</div>';
-                
-                fetch('/check-domain', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        target_domain: targetDomain,
-                        domain: checkDomain
-                    })
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.error) {
-                        quickCheckResult.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
-                    } else {
-                        const badgeClass = data.is_legitimate ? 'success' : 'danger';
-                        const badgeText = data.is_legitimate ? 'Legitimate' : 'Suspicious';
-                        
-                        quickCheckResult.innerHTML = `
-                            <div class="alert alert-${badgeClass}">
-                                <h5>Domain: ${data.domain}</h5>
-                                <span class="badge bg-${badgeClass}">${badgeText}</span>
-                                <p class="mt-2">${data.reason}</p>
-                            </div>
-                        `;
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    quickCheckResult.innerHTML = '<div class="alert alert-danger">An error occurred during checking</div>';
-                });
-            });
+    <div id="resultsSection" class="hidden">
+      <div class="kpis">
+        <div class="kpi"><div class="label">Ranked Items</div><div class="val" id="kpiRanked">0</div></div>
+        <div class="kpi"><div class="label">Top Threat Score</div><div class="val" id="kpiTop">0.00</div></div>
+        <div class="kpi"><div class="label">Mean Threat Score</div><div class="val" id="kpiAvg">0.00</div></div>
+        <div class="kpi"><div class="label">DDG Pages Crawled</div><div class="val" id="kpiDdg">0</div><div id="kpiDdgNote" style="font-size:11px;color:var(--muted);margin-top:2px;"></div></div>
+      </div>
+
+      <div class="brief-box">
+        <h3>AI Executive Threat Brief</h3>
+        <p id="execBrief"></p>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <strong style="font-size:16px;">Individual Ranked Candidates (#1 to #N)</strong>
+            <span style="font-size:12px;color:var(--muted);margin-left:8px;">Click any row for forensic breakdown</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="filterInput" placeholder="Filter domain, URL, classification..." style="min-width:210px;padding:7px 10px;font-size:13px;" oninput="renderTable()" />
+            <button class="btn-secondary" onclick="exportJSON()">Export JSON</button>
+            <button class="btn-secondary" onclick="exportCSV()">Export CSV</button>
+            <button class="btn-secondary" onclick="window.location.href='/results'">Full Page View</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Threat Score</th>
+                <th>Target / URL</th>
+                <th>AI Classification & Rationale</th>
+                <th>5-Axis Breakdown</th>
+                <th>Sources</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let latestReport = null;
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('scanForm').classList.toggle('hidden', tab !== 'full');
+      document.getElementById('singleForm').classList.toggle('hidden', tab !== 'single');
+    }
+
+    function scoreColor(score) {
+      if (score >= 70) return '#ef4444';
+      if (score >= 45) return '#f59e0b';
+      if (score >= 25) return '#06b6d4';
+      return '#10b981';
+    }
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    document.getElementById('scanForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const domain = document.getElementById('domainInput').value.trim();
+      if (!domain) return;
+
+      const rawDepth = parseInt(document.getElementById('ddgPages').value, 10);
+      const ddgPages = Number.isNaN(rawDepth) || rawDepth < 0 ? 5 : rawDepth;
+
+      const btn = document.getElementById('scanBtn');
+      btn.disabled = true;
+      document.getElementById('progressCard').style.display = 'block';
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('progressFill').style.width = '5%';
+      document.getElementById('progressPct').textContent = '5%';
+      document.getElementById('progressMsg').textContent = 'Connecting to streaming pipeline...';
+
+      try {
+        const resp = await fetch('/api/scan/stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            domain,
+            ddg_pages: ddgPages,
+            use_ddg: document.getElementById('useDdg')?.checked ?? true,
+            use_variations: document.getElementById('useVars')?.checked ?? true,
+            use_crtsh: document.getElementById('useCrtsh')?.checked ?? true,
+          }),
         });
-    </script>
+
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => ({}));
+          throw new Error(err.error || 'Scan failed');
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split('\n\n');
+          buffer = parts.pop();
+          for (const chunk of parts) {
+            const line = chunk.trim();
+            if (!line.startsWith('data:')) continue;
+            const payload = JSON.parse(line.slice(5).trim());
+            if (payload.event === 'progress') {
+              document.getElementById('progressFill').style.width = payload.progress + '%';
+              document.getElementById('progressPct').textContent = payload.progress + '%';
+              document.getElementById('progressMsg').textContent = payload.message;
+            } else if (payload.event === 'complete') {
+              document.getElementById('progressFill').style.width = '100%';
+              document.getElementById('progressPct').textContent = '100%';
+              document.getElementById('progressMsg').textContent = 'Scan & per-item ranking complete.';
+              latestReport = payload.report;
+              sessionStorage.setItem('web_crawler_latest_report', JSON.stringify(latestReport));
+              displayReport(latestReport);
+            }
+          }
+        }
+      } catch (err) {
+        document.getElementById('progressMsg').textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('singleForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('singleBtn');
+      btn.disabled = true;
+      try {
+        const resp = await fetch('/api/check-single', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: document.getElementById('singleCandidate').value.trim(),
+            target_domain: document.getElementById('singleTarget').value.trim(),
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || 'Check failed');
+        const r = data.result;
+        latestReport = {
+          target_domain: document.getElementById('singleTarget').value.trim(),
+          stats: { total_ranked: 1, top_score: r.threat_score, avg_score: r.threat_score, ddg_pages_crawled: 0 },
+          executive_brief: r.ai_reasoning || 'Single-item forensic assessment complete.',
+          results: [r],
+        };
+        sessionStorage.setItem('web_crawler_latest_report', JSON.stringify(latestReport));
+        displayReport(latestReport);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function displayReport(report) {
+      document.getElementById('resultsSection').classList.remove('hidden');
+      document.getElementById('kpiRanked').textContent = report.stats.total_ranked ?? report.results.length;
+      document.getElementById('kpiTop').textContent = (report.stats.top_score ?? 0).toFixed(2);
+      document.getElementById('kpiAvg').textContent = (report.stats.avg_score ?? 0).toFixed(2);
+      document.getElementById('kpiDdg').textContent = report.stats.ddg_pages_crawled ?? 0;
+      document.getElementById('kpiDdgNote').textContent = report.stats.ddg_stop_reason ? ('(' + report.stats.ddg_stop_reason + ')') : '';
+      document.getElementById('execBrief').textContent = report.executive_brief || '';
+      renderTable();
+    }
+
+    function renderTable() {
+      if (!latestReport) return;
+      const q = (document.getElementById('filterInput').value || '').toLowerCase();
+      const body = document.getElementById('resultsBody');
+      body.innerHTML = '';
+
+      const rows = (latestReport.results || []).filter(r =>
+        !q ||
+        r.domain.toLowerCase().includes(q) ||
+        r.url.toLowerCase().includes(q) ||
+        (r.classification || '').toLowerCase().includes(q)
+      );
+
+      for (const r of rows) {
+        const col = scoreColor(r.threat_score);
+        const sc = r.scores || {};
+        const tr = document.createElement('tr');
+        tr.className = 'item-row';
+        tr.onclick = () => {
+          const det = document.getElementById('det-' + r.rank);
+          if (det) det.classList.toggle('open');
+        };
+        tr.innerHTML = `
+          <td><span class="rank-badge">#${r.rank}</span></td>
+          <td>
+            <div class="score-num" style="color:${col}">${r.threat_score.toFixed(2)}</div>
+            <div class="score-bar"><span style="width:${r.threat_score}%;background:${col}"></span></div>
+          </td>
+          <td>
+            <div style="font-weight:600">${esc(r.domain)}</div>
+            <a class="url-link" href="${esc(r.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(r.url)}</a>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(r.http?.title || r.ddg_title || '')}</div>
+          </td>
+          <td>
+            <span class="cls-badge" style="border-color:${col};color:${col}">${esc(r.classification)}</span>
+            <span style="font-size:11px;color:var(--muted);margin-left:6px;">Conf: ${r.ai_confidence ?? '-'}%</span>
+            <div style="font-size:12px;color:var(--text);margin-top:5px;">${esc(r.ai_reasoning || '')}</div>
+          </td>
+          <td>
+            <div class="axes-mini">
+              <div class="axis-pill">AI<br>${sc.ai_semantic ?? '-'}</div>
+              <div class="axis-pill">CNT<br>${sc.content ?? 0}</div>
+              <div class="axis-pill">INF<br>${sc.infrastructure ?? 0}</div>
+              <div class="axis-pill">LEX<br>${sc.lexical ?? 0}</div>
+              <div class="axis-pill">PRV<br>${sc.provenance ?? 0}</div>
+            </div>
+          </td>
+          <td>${(r.sources || []).map(s => `<span class="src-tag">${esc(s)}</span>`).join('')}</td>
+        `;
+        body.appendChild(tr);
+
+        const detTr = document.createElement('tr');
+        detTr.id = 'det-' + r.rank;
+        detTr.className = 'detail-row';
+        detTr.innerHTML = `
+          <td colspan="6">
+            <div class="detail-grid">
+              <div><strong>SSL & Transport</strong>Valid: ${r.ssl?.valid}<br>Org: ${esc(r.ssl?.org || 'N/A')}<br>HTTPS: ${r.http?.used_https}</div>
+              <div><strong>WHOIS & DNS Auth</strong>Age: ${r.whois?.age_days ?? 'Unknown'} days<br>DMARC: ${r.dns_auth?.dmarc} | SPF: ${r.dns_auth?.spf}</div>
+              <div><strong>HTTP & Form Forensics</strong>Login Form: ${r.http?.has_login_form}<br>External Form Action: ${r.http?.external_form_action}<br>Cross-Domain Redirect: ${r.http?.cross_domain_redirect}</div>
+              <div><strong>Triggered Signals</strong>${(r.signals || []).map(s => '• ' + esc(s)).join('<br>') || 'None'}</div>
+            </div>
+          </td>
+        `;
+        body.appendChild(detTr);
+      }
+    }
+
+    function exportJSON() {
+      if (!latestReport) return;
+      const blob = new Blob([JSON.stringify(latestReport, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `web-crawler-${latestReport.target_domain || 'report'}.json`;
+      a.click();
+    }
+
+    function exportCSV() {
+      if (!latestReport) return;
+      const headers = ['rank', 'threat_score', 'classification', 'ai_confidence', 'domain', 'url', 'sources', 'ai_reasoning'];
+      const lines = [headers.join(',')];
+      for (const r of latestReport.results || []) {
+        const row = [
+          r.rank, r.threat_score, r.classification, r.ai_confidence ?? '',
+          r.domain, r.url, (r.sources || []).join(';'), r.ai_reasoning || ''
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+        lines.push(row.join(','));
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `web-crawler-${latestReport.target_domain || 'report'}.csv`;
+      a.click();
+    }
+  </script>
 </body>
 </html>

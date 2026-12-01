@@ -16,6 +16,11 @@ source venv/bin/activate
 echo "Installing dependencies..."
 pip3 install -r requirements.txt 2>/dev/null || pip install -r requirements.txt
 
+if [ ! -f .env ] && [ -f .env.example ]; then
+  cp .env.example .env
+  echo "Created .env from .env.example (set GROQ_API_KEY to enable AI semantic judging)."
+fi
+
 echo "✅ Installation complete!"
 echo "Starting Flask server..."
 echo "The app will be available at: http://127.0.0.1:5000"
